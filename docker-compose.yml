@@ -4,75 +4,51 @@ services:
   # PostgreSQL Database
   db:
     image: postgres:15-alpine
-    container_name: library_db_prod
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-library_db}
-      POSTGRES_USER: ${POSTGRES_USER:-library_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1111
+      POSTGRES_DB: library_db
+    ports:
+      - "5432:5432"
     volumes:
-      - postgres_data_prod:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
-    networks:
-      - library_network_prod
-    restart: unless-stopped
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d library_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-  # Redis for caching
+  # Redis
   redis:
     image: redis:7-alpine
-    container_name: library_redis_prod
+    ports:
+      - "6379:6379"
     volumes:
-      - redis_data_prod:/data
-    networks:
-      - library_network_prod
-    restart: unless-stopped
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+      - redis_data:/data
 
-  # FastAPI Application (Local Development)
+  # FastAPI Application
   api:
     build: .
-    container_name: library_api
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-library_user}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-library_db}
-      SECRET_KEY: ${SECRET_KEY:-dev_secret_key}
+      DATABASE_URL: postgresql://postgres:1111@db:5432/library_db
+      SECRET_KEY: your-secret-key-here
       ALGORITHM: HS256
-      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
-      ENVIRONMENT: development
-      DEBUG: false
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      DEBUG: "true"
       REDIS_URL: redis://redis:6379
-      TIMEZONE: GMT
-      TZ: GMT
     depends_on:
-      - db
-      - redis
-    networks:
-      - library_network_prod
-    restart: unless-stopped
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - .:/app
     command: >
-      sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4"
+      sh -c "uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
 
 volumes:
-  postgres_data_prod:
-    driver: local
-  redis_data_prod:
-    driver: local
-
-networks:
-  library_network_prod:
-    driver: bridge
+  postgres_data:
+  redis_data:

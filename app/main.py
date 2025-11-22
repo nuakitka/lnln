@@ -69,5 +69,9 @@ if __name__ == "__main__":
         port=8000,
         reload=True,
         ssl_certfile=None,
-        ssl_keyfile=None
+        ssl_keyfile=None,
+        # Additional settings for better performance
+        workers=1,
+        limit_concurrency=100,
+        timeout_keep_alive=30
     )
