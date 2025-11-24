@@ -7,7 +7,7 @@ from app.services.auth import create_user, login_user, get_user_by_username, aut
 from app.core.security import verify_token, create_access_token, get_current_user
 from app.core.acl import check_permission, Permission, check_min_role, Role
 
-router = APIRouter(prefix="/auth", tags=["authentication"])
+router = APIRouter(tags=["authentication"])
 security = HTTPBearer()
 
 

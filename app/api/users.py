@@ -6,7 +6,7 @@ from app.schemas.user import User, UserUpdate
 from app.services.auth import get_user_by_username
 from app.api.auth import get_current_active_user
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(tags=["users"])
 
 
 @router.get("/", response_model=List[User])

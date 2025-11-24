@@ -25,10 +25,10 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
-# Include API routers
-app.include_router(auth.router)
-app.include_router(books.router)
-app.include_router(users.router)
+# Подключаем API роутеры с префиксами
+app.include_router(auth.router, prefix="/api/auth")
+app.include_router(books.router, prefix="/api/books")
+app.include_router(users.router, prefix="/api/users")
 
 
 # Basic HTML Routes (MPA approach)

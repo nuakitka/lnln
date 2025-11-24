@@ -9,7 +9,7 @@ from app.services.book import (
 )
 from app.api.auth import get_current_active_user, get_current_user
 
-router = APIRouter(prefix="/books", tags=["books"])
+router = APIRouter(tags=["books"])
 
 
 @router.get("/", response_model=List[Book])
